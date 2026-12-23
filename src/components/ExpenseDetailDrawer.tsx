@@ -52,7 +52,7 @@ export default function ExpenseDetailDrawer({ expense, onClose, onUpdated }: Pro
     <div className="overlay flex justify-end">
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="detail-title" tabIndex={-1}
         className="drawer relative flex h-full w-full max-w-md flex-col bg-white shadow-xl outline-none">
-        <div aria-hidden="true" className="absolute inset-0 z-20 bg-linear-to-b from-emerald-50/20 to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-b from-emerald-50/20 to-transparent" />
         <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-7">
           <h2 id="detail-title" className="text-xl font-bold tracking-tight">経費申請の詳細</h2>
           <button type="button" className="button button-secondary relative z-30" disabled={processing} onClick={onClose}>閉じる</button>
