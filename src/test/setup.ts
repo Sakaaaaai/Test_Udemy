@@ -1,5 +1,16 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterAll, afterEach, beforeAll } from 'vitest';
+import { resetMockExpenses } from '../mocks/handlers';
+import { server } from '../mocks/server';
 
-afterEach(() => cleanup());
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+
+afterEach(() => {
+  cleanup();
+  server.resetHandlers();
+  resetMockExpenses();
+  localStorage.clear();
+});
+
+afterAll(() => server.close());
