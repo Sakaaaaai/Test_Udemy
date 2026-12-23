@@ -5,6 +5,7 @@ import CreateExpenseModal from './CreateExpenseModal';
 import ExpenseDetailDrawer from './ExpenseDetailDrawer';
 import ExpenseSummaryCards from './ExpenseSummaryCards';
 import ExpenseTable from './ExpenseTable';
+import MonthlySummaryPanel from './MonthlySummaryPanel';
 import Toast from './Toast';
 import { statusLabels } from './expenseLabels';
 
@@ -90,6 +91,7 @@ export default function ExpenseListPage() {
         </div>
 
         <ExpenseSummaryCards expenses={error ? [] : expenses} />
+        <MonthlySummaryPanel />
 
         <section aria-labelledby="expenses-heading" className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
           <div className="flex flex-col gap-4 px-5 py-4 sm:px-6 sm:py-5 lg:flex-row lg:items-end lg:justify-between">

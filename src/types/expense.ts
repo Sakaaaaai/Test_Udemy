@@ -2,6 +2,13 @@ export type ExpenseStatus = 'draft' | 'pending' | 'approved' | 'rejected';
 export type ExpenseCategory = 'travel' | 'entertainment' | 'supplies' | 'other';
 export type TaxRate = 0.08 | 0.1;
 
+export interface MonthlyReport {
+  month: string;
+  budget: number;
+  spent: number;
+  byCategory: Record<ExpenseCategory, number>;
+}
+
 export interface Expense {
   id: string;
   title: string;

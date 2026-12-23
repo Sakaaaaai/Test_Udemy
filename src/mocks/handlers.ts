@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import type { CreateExpenseInput, Expense, ExpenseStatus } from '../types/expense';
+import type { CreateExpenseInput, Expense, ExpenseStatus, MonthlyReport } from '../types/expense';
 import { seedExpenses } from './seed';
 
 const expensesPath = '*/api/expenses';
@@ -22,6 +22,24 @@ function updateStatus(id: string, status: ExpenseStatus) {
 }
 
 export const handlers = [
+  http.get('*/api/reports/monthly', () => {
+    const today = new Date();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const report: MonthlyReport = {
+      month: `${today.getFullYear()}-${month}`,
+      budget: 150_000,
+      spent: 107_075,
+      byCategory: {
+        travel: 34_892,
+        entertainment: 26_720,
+        supplies: 37_158,
+        other: 8_305,
+      },
+    };
+
+    return HttpResponse.json(report);
+  }),
+
   http.get(expensesPath, ({ request }) => {
     const { searchParams } = new URL(request.url);
     const q = searchParams.get('q')?.trim().toLowerCase() ?? '';
