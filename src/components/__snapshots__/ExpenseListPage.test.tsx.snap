@@ -1,0 +1,139 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`経費一覧ページ > 一覧の表示がスナップショットと一致する 1`] = `
+<div>
+  <header
+    class="border-b border-slate-200 bg-white"
+  >
+    <div
+      class="mx-auto flex h-15 max-w-6xl items-center gap-3 px-4 sm:px-8"
+    >
+      <span
+        aria-hidden="true"
+        class="grid size-8 place-items-center rounded-lg bg-emerald-700"
+      >
+        <span
+          class="flex h-4 w-3.5 flex-col justify-evenly rounded-xs border border-white px-0.5"
+        >
+          <span
+            class="h-px bg-white"
+          />
+          <span
+            class="h-px bg-white"
+          />
+        </span>
+      </span>
+      <span
+        class="text-lg font-bold tracking-tight"
+      >
+        ExpenseMini
+      </span>
+    </div>
+  </header>
+  <main
+    class="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:space-y-6 sm:px-8 sm:py-9"
+  >
+    <div
+      class="flex items-center justify-between gap-3"
+    >
+      <h1
+        class="text-2xl font-bold tracking-tight sm:text-3xl"
+      >
+        経費申請
+      </h1>
+      <button
+        class="button button-primary"
+        type="button"
+      >
+        <span
+          aria-hidden="true"
+          class="text-base leading-none"
+        >
+          ＋
+        </span>
+        新規申請
+      </button>
+    </div>
+    <div>
+      集計欄
+    </div>
+    <section
+      aria-labelledby="expenses-heading"
+      class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
+    >
+      <div
+        class="flex flex-col gap-4 px-5 py-4 sm:px-6 sm:py-5 lg:flex-row lg:items-end lg:justify-between"
+      >
+        <h2
+          class="text-lg font-bold tracking-tight"
+          id="expenses-heading"
+        >
+          経費一覧
+        </h2>
+        <div
+          class="grid gap-3 sm:grid-cols-[minmax(0,17rem)_10rem]"
+        >
+          <div>
+            <label
+              class="field-label"
+              for="expense-search"
+            >
+              キーワード検索
+            </label>
+            <input
+              class="field"
+              id="expense-search"
+              placeholder="件名・申請者名"
+              type="search"
+              value=""
+            />
+          </div>
+          <div>
+            <label
+              class="field-label"
+              for="expense-status"
+            >
+              ステータス
+            </label>
+            <select
+              class="field"
+              id="expense-status"
+            >
+              <option
+                value="all"
+              >
+                すべて
+              </option>
+              <option
+                value="draft"
+              >
+                下書き
+              </option>
+              <option
+                value="pending"
+              >
+                承認待ち
+              </option>
+              <option
+                value="approved"
+              >
+                承認済み
+              </option>
+              <option
+                value="rejected"
+              >
+                差し戻し
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <p
+        class="border-t border-slate-200 px-5 py-10 text-center text-sm text-slate-600"
+      >
+        該当する経費はありません
+      </p>
+    </section>
+  </main>
+</div>
+`;
