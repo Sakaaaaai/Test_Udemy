@@ -1,12 +1,19 @@
 import { http, HttpResponse } from 'msw';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { worker } from '../mocks/browser';
+import { resetMockExpenses } from '../mocks/handlers';
 import ExpenseListPage from './ExpenseListPage';
 
 const expensesUrl = '*/api/expenses';
 const firstExpense = '新幹線代（東京-大阪）';
 const newExpense = '研修会場へのバス代';
+
+afterEach(() => {
+  worker.resetHandlers();
+  resetMockExpenses();
+  localStorage.clear();
+});
 
 async function openCreateDialog() {
   const screen = await render(<ExpenseListPage />);

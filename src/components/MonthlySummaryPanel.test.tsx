@@ -1,7 +1,8 @@
 import { http, HttpResponse } from 'msw';
-import { beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { worker } from '../mocks/browser';
+import { resetMockExpenses } from '../mocks/handlers';
 import MonthlySummaryPanel from './MonthlySummaryPanel';
 
 const monthlyReportUrl = '*/api/reports/monthly';
@@ -11,6 +12,12 @@ const report = {
   spent: 75_000,
   byCategory: { travel: 30_000, entertainment: 20_000, supplies: 15_000, other: 10_000 },
 };
+
+afterEach(() => {
+  worker.resetHandlers();
+  resetMockExpenses();
+  localStorage.clear();
+});
 
 beforeEach(() => {
   worker.use(http.get(monthlyReportUrl, () => HttpResponse.json(report)));

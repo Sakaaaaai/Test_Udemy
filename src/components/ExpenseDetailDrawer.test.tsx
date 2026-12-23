@@ -1,10 +1,17 @@
 import { http, HttpResponse } from 'msw';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { worker } from '../mocks/browser';
+import { resetMockExpenses } from '../mocks/handlers';
 import ExpenseListPage from './ExpenseListPage';
 
 const pendingTitle = '新幹線代（東京-大阪）';
+
+afterEach(() => {
+  worker.resetHandlers();
+  resetMockExpenses();
+  localStorage.clear();
+});
 
 async function renderExpenseList() {
   const screen = await render(<ExpenseListPage />);
