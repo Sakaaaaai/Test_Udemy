@@ -155,3 +155,11 @@ it('一覧取得が500で失敗しても再試行で一覧が表示される', a
   await expect.element(screen.getByRole('rowheader', { name: firstExpense })).toBeVisible();
   await expect.element(error).not.toBeInTheDocument();
 });
+
+it('管理者で開くと、月次経費レポートに承認待ちの確認ボタンが表示される', async () => {
+  localStorage.setItem('expense_user_role', 'admin');
+
+  const screen = await render(<ExpenseListPage />);
+
+  await expect.element(screen.getByRole('button', { name: '承認待ちを確認' })).toBeVisible();
+});

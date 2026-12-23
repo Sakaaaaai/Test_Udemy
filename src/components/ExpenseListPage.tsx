@@ -5,7 +5,7 @@ import CreateExpenseModal from './CreateExpenseModal';
 import ExpenseDetailDrawer from './ExpenseDetailDrawer';
 import ExpenseSummaryCards from './ExpenseSummaryCards';
 import ExpenseTable from './ExpenseTable';
-import MonthlySummaryPanel from './MonthlySummaryPanel';
+import MonthlySummaryPanel, { type UserRole } from './MonthlySummaryPanel';
 import Toast from './Toast';
 import { statusLabels } from './expenseLabels';
 
@@ -21,6 +21,10 @@ export default function ExpenseListPage() {
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<StatusFilter>(readStatusFilter);
+  const [role] = useState<UserRole>(() => {
+    return localStorage.getItem('expense_user_role') === 'admin' ? 'admin' : 'member';
+  });
+  const [now] = useState(() => new Date());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
@@ -91,7 +95,7 @@ export default function ExpenseListPage() {
         </div>
 
         <ExpenseSummaryCards expenses={error ? [] : expenses} />
-        <MonthlySummaryPanel />
+        <MonthlySummaryPanel role={role} now={now} />
 
         <section aria-labelledby="expenses-heading" className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
           <div className="flex flex-col gap-4 px-5 py-4 sm:px-6 sm:py-5 lg:flex-row lg:items-end lg:justify-between">

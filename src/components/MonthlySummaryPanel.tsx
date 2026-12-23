@@ -1,83 +1,42 @@
-import { useEffect, useState } from 'react';
-import type { ExpenseCategory, MonthlyReport } from '../types/expense';
+import { useState } from 'react';
+import { useMonthlyReport } from '../hooks/useMonthlyReport';
+import type { ExpenseCategory } from '../types/expense';
+import { formatYen } from '../utils/expenseMath';
+import { closingDay, getBudgetStatus, getDeadlineStatus } from '../utils/monthlyReport';
 import { categoryLabels } from './expenseLabels';
 
-export default function MonthlySummaryPanel() {
-  const [report, setReport] = useState<MonthlyReport | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [retryCount, setRetryCount] = useState(0);
+export type UserRole = 'member' | 'admin';
+
+type Props = { role: UserRole; now: Date };
+
+const closingClasses = {
+  upcoming: 'border-slate-200 bg-slate-50 text-slate-700',
+  today: 'border-amber-200 bg-amber-50 text-amber-900',
+  past: 'border-red-200 bg-red-50 text-red-800',
+};
+
+const budgetBarClasses = {
+  normal: 'bg-emerald-600',
+  warning: 'bg-amber-600',
+  over: 'bg-red-600',
+};
+
+export default function MonthlySummaryPanel({ role, now }: Props) {
+  const { report, loading, error, retry } = useMonthlyReport();
   const [showApprovalGuide, setShowApprovalGuide] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    setLoading(true);
-    setError('');
-
-    fetch('/api/reports/monthly', { signal })
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error('月次経費レポートを取得できませんでした。');
-        }
-
-        const data = (await response.json()) as MonthlyReport;
-        if (!signal.aborted) setReport(data);
-      })
-      .catch(() => {
-        if (!signal.aborted) setError('月次経費レポートを取得できませんでした。');
-      })
-      .finally(() => {
-        if (!signal.aborted) setLoading(false);
-      });
-
-    return () => controller.abort();
-  }, [retryCount]);
-
-  const today = new Date();
-  const closingDay = 25;
-  const daysUntilClosing = closingDay - today.getDate();
-  let closingMessage = `締め日まであと${daysUntilClosing}日です。`;
-  let closingClass = 'border-slate-200 bg-slate-50 text-slate-700';
-
-  if (daysUntilClosing === 0) {
-    closingMessage = '本日が締め日です。';
-    closingClass = 'border-amber-200 bg-amber-50 text-amber-900';
-  } else if (daysUntilClosing < 0) {
-    closingMessage = `締め日を${Math.abs(daysUntilClosing)}日過ぎています。`;
-    closingClass = 'border-red-200 bg-red-50 text-red-800';
-  }
-
-  const role = localStorage.getItem('expense_user_role') ?? 'member';
   const canApprove = role === 'admin';
 
-  let budgetPercent = 0;
-  if (report && report.budget > 0) {
-    budgetPercent = (report.spent / report.budget) * 100;
-  } else if (report && report.spent > 0) {
-    budgetPercent = Infinity;
-  }
+  const { status: deadlineStatus, days } = getDeadlineStatus(now);
+  const closingMessages = {
+    upcoming: `締め日まであと${days}日です。`,
+    today: '本日が締め日です。',
+    past: `締め日を${days}日過ぎています。`,
+  };
 
-  let budgetLevel = '正常';
-  let budgetBarClass = 'bg-emerald-600';
-  if (budgetPercent > 100) {
-    budgetLevel = '超過';
-    budgetBarClass = 'bg-red-600';
-  } else if (budgetPercent >= 80) {
-    budgetLevel = '注意';
-    budgetBarClass = 'bg-amber-600';
-  }
-
+  const { percent: budgetPercent, status: budgetStatus } = getBudgetStatus(report?.spent ?? 0, report?.budget ?? 0);
   const budgetPercentLabel = Number.isFinite(budgetPercent)
     ? `${Number(budgetPercent.toFixed(1))}%`
     : '—';
-
-  function formatYen(amount: number) {
-    const rounded = Math.round(amount);
-    const digits = String(Math.abs(rounded)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    return `${rounded < 0 ? '-' : ''}¥${digits}`;
-  }
 
   return (
     <section
@@ -108,7 +67,7 @@ export default function MonthlySummaryPanel() {
             <button
               type="button"
               className="button button-secondary"
-              onClick={() => setRetryCount((count) => count + 1)}
+              onClick={retry}
             >
               再試行
             </button>
@@ -126,7 +85,7 @@ export default function MonthlySummaryPanel() {
               </div>
               <div aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-slate-100">
                 <div
-                  className={`h-full rounded-full ${budgetBarClass}`}
+                  className={`h-full rounded-full ${budgetBarClasses[budgetStatus]}`}
                   style={{ width: `${Math.max(0, Math.min(budgetPercent, 100))}%` }}
                 />
               </div>
@@ -139,17 +98,17 @@ export default function MonthlySummaryPanel() {
                 </p>
               </div>
 
-              {budgetLevel === '正常' && (
+              {budgetStatus === 'normal' && (
                 <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
                   予算の利用状況は正常です。
                 </p>
               )}
-              {budgetLevel === '注意' && (
+              {budgetStatus === 'warning' && (
                 <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
                   注意：支出が予算の80%以上に達しています。
                 </p>
               )}
-              {budgetLevel === '超過' && (
+              {budgetStatus === 'over' && (
                 <p role="alert" className="error-message">
                   超過：支出が予算を{formatYen(report.spent - report.budget)}超えています。
                 </p>
@@ -182,11 +141,11 @@ export default function MonthlySummaryPanel() {
             </div>
           </div>
 
-          <div className={`rounded-lg border px-4 py-3 ${closingClass}`}>
+          <div className={`rounded-lg border px-4 py-3 ${closingClasses[deadlineStatus]}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-semibold">申請締め日（毎月{closingDay}日）</h3>
-                <p className="mt-1 text-sm">{closingMessage}</p>
+                <p className="mt-1 text-sm">{closingMessages[deadlineStatus]}</p>
               </div>
               {canApprove && (
                 <button

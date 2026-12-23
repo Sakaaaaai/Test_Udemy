@@ -1,4 +1,4 @@
-import type { CreateExpenseInput, Expense, ExpenseStatus } from '../types/expense';
+import type { CreateExpenseInput, Expense, ExpenseStatus, MonthlyReport } from '../types/expense';
 
 const expensesUrl = '/api/expenses';
 
@@ -19,6 +19,10 @@ export function fetchExpenses(params?: { q?: string; status?: ExpenseStatus }, s
 
   const url = query.size > 0 ? `${expensesUrl}?${query}` : expensesUrl;
   return request<Expense[]>(url, '経費の一覧を取得できませんでした。', { signal });
+}
+
+export function fetchMonthlyReport(signal?: AbortSignal) {
+  return request<MonthlyReport>('/api/reports/monthly', '月次経費レポートを取得できませんでした。', { signal });
 }
 
 export function createExpense(input: CreateExpenseInput) {
