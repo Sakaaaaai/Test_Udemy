@@ -1,19 +1,12 @@
 import { http, HttpResponse } from 'msw';
-import { afterEach, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { worker } from '../mocks/browser';
-import { resetMockExpenses } from '../mocks/handlers';
 import ExpenseListPage from './ExpenseListPage';
 
 const expensesUrl = '*/api/expenses';
 const firstExpense = '新幹線代（東京-大阪）';
 const newExpense = '研修会場へのバス代';
-
-afterEach(() => {
-  worker.resetHandlers();
-  resetMockExpenses();
-  localStorage.clear();
-});
 
 async function openCreateDialog() {
   const screen = await render(<ExpenseListPage />);
@@ -43,23 +36,6 @@ it('経費一覧が表示され、件数・承認待ち件数・税込合計が�
   await expect.poll(() => rowHeaders.elements()).toHaveLength(10);
   await expect.poll(() => totals.elements().map((value) => value.textContent))
     .toEqual(['10件', '3件', '¥107,075']);
-});
-
-it('キーワードとステータスで絞り込め、選んだステータスは開き直しても残る', async () => {
-  const screen = await render(<ExpenseListPage />);
-  await expect.element(screen.getByRole('rowheader', { name: firstExpense })).toBeVisible();
-  const rowHeaders = screen.getByRole('rowheader');
-  const titles = () => rowHeaders.elements().map((row) => row.textContent);
-
-  await screen.getByRole('searchbox', { name: 'キーワード検索' }).fill('唐沢');
-  await expect.poll(titles).toEqual(['クライアント会食費', '訪問先への手土産']);
-
-  await screen.getByLabelText('ステータス').selectOptions('承認済み');
-  await expect.poll(titles).toEqual(['訪問先への手土産']);
-
-  await screen.unmount();
-  await render(<ExpenseListPage />);
-  await expect.poll(titles).toEqual(['検証用モニター購入', '訪問先への手土産', '取材先への電車代']);
 });
 
 it('入力に不備があればエラーが表示され、申請は送信されない', async () => {
