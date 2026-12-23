@@ -52,9 +52,10 @@ export default function ExpenseDetailDrawer({ expense, onClose, onUpdated }: Pro
     <div className="overlay flex justify-end">
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="detail-title" tabIndex={-1}
         className="drawer relative flex h-full w-full max-w-md flex-col bg-white shadow-xl outline-none">
+        <div aria-hidden="true" className="absolute inset-0 z-20 bg-linear-to-b from-emerald-50/20 to-transparent" />
         <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-7">
           <h2 id="detail-title" className="text-xl font-bold tracking-tight">経費申請の詳細</h2>
-          <button type="button" className="button button-secondary" disabled={processing} onClick={onClose}>閉じる</button>
+          <button type="button" className="button button-secondary relative z-30" disabled={processing} onClick={onClose}>閉じる</button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-7">
           <dl className="divide-y divide-slate-100 text-sm">
@@ -72,7 +73,7 @@ export default function ExpenseDetailDrawer({ expense, onClose, onUpdated }: Pro
           {error && <p role="alert" className="error-message mt-4">{error}</p>}
         </div>
         {expense.status === 'pending' && (
-          <footer className="flex justify-end gap-2 border-t border-slate-200 px-5 py-4 sm:px-7">
+          <footer className="relative z-10 flex justify-end gap-2 border-t border-slate-200 px-5 py-4 sm:px-7">
             <button type="button" className="button button-secondary" disabled={processing} onClick={() => void update('reject')}>
               差し戻す
             </button>
@@ -82,7 +83,7 @@ export default function ExpenseDetailDrawer({ expense, onClose, onUpdated }: Pro
           </footer>
         )}
         {processing && (
-          <div role="status" className="absolute inset-0 grid place-items-center bg-slate-900/20">
+          <div role="status" className="absolute inset-0 z-40 grid place-items-center bg-slate-900/20">
             <span className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold shadow">処理中…</span>
           </div>
         )}
