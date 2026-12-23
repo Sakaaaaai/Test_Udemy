@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply min-h-screen bg-slate-50 text-slate-900 antialiased;
+    font-family: system-ui, "Yu Gothic UI", Meiryo, sans-serif;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-emerald-700;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-transparent
+      px-3.5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .button-primary {
+    @apply bg-emerald-700 text-white shadow-xs enabled:hover:bg-emerald-800;
+  }
+
+  .button-secondary {
+    @apply border-slate-300 bg-white text-slate-700 enabled:hover:bg-slate-100;
+  }
+
+  .field {
+    @apply mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900
+      placeholder:text-slate-500 aria-invalid:border-red-600 sm:text-sm;
+  }
+
+  .field-label {
+    @apply block text-sm font-medium text-slate-700;
+  }
+
+  .overlay {
+    @apply fixed inset-0 z-20 bg-slate-950/40;
+  }
+
+  .error-message {
+    @apply rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawer {
+    animation: slide-in 250ms ease-out;
+  }
+}
+
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
